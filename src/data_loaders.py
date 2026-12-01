@@ -189,7 +189,7 @@ class IndustrialDatasetAdapter:
     def _walk_mat_arrays(
         obj: Any, path: str = "", depth: int = 0, max_depth: int = 10
     ) -> Iterator[Tuple[str, np.ndarray]]:
-        """Yield (field_path, numeric_array) from nested MATLAB structs."""
+        """Yield (field_path, numeric_array) from nested MATLAB structs (record or mat_struct)."""
         if depth > max_depth:
             return
         if isinstance(obj, dict):
@@ -198,6 +198,18 @@ class IndustrialDatasetAdapter:
                     continue
                 yield from IndustrialDatasetAdapter._walk_mat_arrays(
                     value, f"{path}.{key}", depth + 1, max_depth
+                )
+        elif hasattr(obj, "_fieldnames"):
+            # Handle scipy.io.matlab.mat_struct (created when struct_as_record=False)
+            label = getattr(obj, "Name", "")
+            label_str = f"[{label}]" if isinstance(label, str) and label else ""
+            for name in obj._fieldnames:
+                try:
+                    sub = getattr(obj, name)
+                except Exception:
+                    continue
+                yield from IndustrialDatasetAdapter._walk_mat_arrays(
+                    sub, f"{path}{label_str}.{name}", depth + 1, max_depth
                 )
         elif isinstance(obj, np.ndarray):
             if obj.dtype.names:
@@ -232,7 +244,7 @@ class IndustrialDatasetAdapter:
         """Load the vibration channel from a Paderborn .mat file (cached)."""
         from scipy.io import loadmat
 
-        mat = loadmat(path_str, squeeze_me=False, struct_as_record=False)
+        mat = loadmat(path_str, squeeze_me=True, struct_as_record=False)
         candidates = [
             (field, arr)
             for field, arr in cls._walk_mat_arrays(mat)

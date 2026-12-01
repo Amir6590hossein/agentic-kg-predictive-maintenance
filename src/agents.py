@@ -226,14 +226,11 @@ class OrchestratorAgent:
         signal_window: Optional[np.ndarray] = None,
         channel_name: str = "vibration_sensor",
         sampling_rate: float = 64000.0,
+        rpm: Optional[float] = None,
         ground_truth: Optional[Dict[str, Any]] = None,
         force: bool = False,
     ) -> DiagnosticContext:
-        """Run the workflow; skip expensive reasoning when telemetry is nominal.
-
-        force=True bypasses the gate (useful for labelled benchmark cases whose
-        detector thresholds are not yet calibrated).
-        """
+        """Run the workflow; skip expensive reasoning when telemetry is nominal."""
         total_t0 = time.perf_counter()
         ctx = DiagnosticContext(query=query)
         if ground_truth:
@@ -241,10 +238,13 @@ class OrchestratorAgent:
 
         if signal_window is not None:
             t0 = time.perf_counter()
+            provenance = ground_truth.get("signal_provenance") if ground_truth else None
             ctx.telemetry_summary = TelemetryFeatureSummarizer.extract_signal_indicators(
                 np.asarray(signal_window, dtype=float),
                 channel_name=channel_name,
                 sampling_rate=sampling_rate,
+                rpm=rpm,
+                signal_provenance=provenance,
             )
             ctx.step_latencies_sec["telemetry_features"] = round(time.perf_counter() - t0, 4)
 

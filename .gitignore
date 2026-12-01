@@ -1,6 +1,7 @@
 project_builder.ipynb
 project_builder2.ipynb
 project_analyzer_gui.py
+Project.txt
 __pycache__/
 *.pyc
 .git/
