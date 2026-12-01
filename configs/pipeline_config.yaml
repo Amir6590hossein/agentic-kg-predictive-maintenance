@@ -1,0 +1,47 @@
+project:
+  name: "MAS_KG_Rotating_Machinery_Diagnostics"
+  version: "2.0.0"
+  artifacts_dir: "artifacts"
+  kg_storage_path: "artifacts/industrial_fault_kg.json"
+
+models:
+  slm_model_name: "Qwen/Qwen2.5-3B-Instruct"
+  embedding_model_name: "sentence-transformers/all-MiniLM-L6-v2"
+  use_4bit: true
+  max_new_tokens: 512
+  temperature: 0.1
+  top_p: 0.9
+
+retrieval:
+  max_path_hops: 4
+  similarity_threshold: 0.45
+  top_k_fuzzy_paths: 3
+
+anomaly_gate:
+  kurtosis_threshold: 4.5
+  crest_factor_threshold: 4.0
+  rms_threshold: 1.5
+  sampling_rate_hz: 64000.0
+
+mlops:
+  
+  tracking_backend: "auto"
+  local_sqlite_uri: "sqlite:///artifacts/mlflow.db"
+  databricks_experiment_path: "/Users/amirhosseinamjadian1382@gmail.com/MAS_KG_Diagnostics"
+  local_experiment_name: "MAS_KG_Rotating_Machinery_Diagnostics"
+  log_kg_artifact: true
+
+serving:
+  streamlit_port: 8501
+  default_refresh_sec: 2.0
+
+entity_types:
+  - "equipment"
+  - "component"
+  - "subsystem"
+  - "fault_mode"
+  - "symptom"
+  - "spectral_signature"
+  - "root_cause"
+  - "remediation_action"
+  - "criticality"
