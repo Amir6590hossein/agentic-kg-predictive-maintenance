@@ -1,78 +1,10 @@
 project_builder.ipynb
 project_builder2.ipynb
 project_analyzer_gui.py
-# --- Python & Virtual Environments ---
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-pip-wheel-metadata/
-share/python-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
-
-# Virtual environments
-venv/
-ENV/
-env/
-.venv/
-
-# IDEs
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# Jupyter Notebooks (Optional: if you don't want to track generated notebooks)
-.ipynb_checkpoints/
-
-# --- Project Specific Artifacts ---
-# MLflow tracking database and artifacts
+*.pyc
+.git/
+.github/
+.pytest_cache/
 artifacts/mlflow.db
-artifacts/mlruns/
-artifacts/*.json
-artifacts/*.html
-
-# Knowledge Graph storage
-artifacts/industrial_fault_kg.json
-
-# Logs
-*.log
-
-# --- Data & Models (Crucial for LLM projects) ---
-# Do not commit large dataset files if they are downloaded dynamically
-data/
-*.csv
-*.parquet
-*.h5
-
-# Model weights (HuggingFace cache or local downloads)
-# Qwen2.5-3B is large, ensure it's not committed
-models/
-.checkpoints/
-*.bin
-*.safetensors
-*.pt
-
-# HuggingFace Hub cache
-.huggingface/
-
-# --- OS Files ---
-.DS_Store
-Thumbs.db
+*.ipynb

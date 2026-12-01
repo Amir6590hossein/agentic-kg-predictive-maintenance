@@ -94,3 +94,25 @@ class DiagnosticExperimentTracker:
                 mlflow.log_artifact(str(artifact_path), artifact_path="reports")
 
             return run.info.run_id
+        def aggregate_suite_metrics(records: list[dict[str, Any]]) -> dict[str, float]:
+            """Compute macro-averaged grounding, pruning, and latency metrics across benchmark cases."""
+            if not records:
+                return {}
+
+            total_cases = len(records)
+            avg_grounding = sum(
+                r.get("metrics", {}).get("entity_grounding_score", 0.0) for r in records
+            ) / total_cases
+            avg_pruning = sum(
+                r.get("metrics", {}).get("pruning_reduction_ratio", 0.0) for r in records
+            ) / total_cases
+            avg_latency = sum(
+                r.get("latencies", {}).get("total_pipeline", 0.0) for r in records
+            ) / total_cases
+
+            return {
+                "total_cases": float(total_cases),
+                "mean_entity_grounding_score": round(avg_grounding, 4),
+                "mean_pruning_reduction_ratio": round(avg_pruning, 4),
+                "mean_total_latency_sec": round(avg_latency, 4),
+            }

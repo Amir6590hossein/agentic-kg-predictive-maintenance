@@ -334,10 +334,12 @@ class InformationExtractorAndCorrector:
         numbered = "\n".join(f"[{i}] {p}" for i, p in enumerate(candidate_paths))
         system_prompt = (
             "You are a Retrieval Evaluator responsible for pruning irrelevant knowledge graph paths. "
-            "Select ONLY the paths that are strictly relevant to the user query. "
+            "Select ONLY the paths relevant to the user query, and ALWAYS preserve paths containing "
+            "'caused_by' (root cause) or 'resolved_by' (remediation action) for the matched fault. "
             "Return ONLY a JSON list of the selected path indices, e.g. [0, 2]. "
             "If no path is relevant, return []. Do not repeat the paths."
         )
+
         user_prompt = (
             f"Candidate Paths:\n{numbered}\n\n"
             f"User Query: {query}\n\n"
